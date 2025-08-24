@@ -1,0 +1,410 @@
+/* Notification Panel Styles */
+
+.notification-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 400px;
+  max-height: 600px;
+  background: var(--color-white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--color-border);
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.notification-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.notification-title i {
+  color: var(--color-primary);
+  font-size: 1.125rem;
+}
+
+.notification-title h3 {
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.unread-badge {
+  background: var(--color-error);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-bold);
+  padding: 2px 6px;
+  border-radius: var(--border-radius-full);
+  min-width: 18px;
+  text-align: center;
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  transition: all 0.3s ease;
+}
+
+.btn-text:hover {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.btn-text.btn-danger {
+  color: var(--color-error);
+}
+
+.btn-text.btn-danger:hover {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Notifications List */
+.notification-list {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.notification-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notification-list::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+
+.notification-list::-webkit-scrollbar-thumb {
+  background: var(--color-light-gray);
+  border-radius: 3px;
+}
+
+.notification-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-dark-gray);
+}
+
+/* Notification Items */
+.notification-item {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.notification-item:hover {
+  background: var(--color-surface);
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item.unread {
+  background: rgba(42, 125, 225, 0.02);
+  border-left: 3px solid var(--color-primary);
+}
+
+.notification-item.unread:hover {
+  background: rgba(42, 125, 225, 0.05);
+}
+
+/* Color variants */
+.notification-item.success .notification-icon {
+  color: var(--color-success);
+}
+
+.notification-item.info .notification-icon {
+  color: var(--color-secondary);
+}
+
+.notification-item.primary .notification-icon {
+  color: var(--color-primary);
+}
+
+.notification-item.accent .notification-icon {
+  color: var(--color-accent);
+}
+
+.notification-item.secondary .notification-icon {
+  color: var(--color-dark-gray);
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xs);
+  gap: var(--spacing-sm);
+}
+
+.notification-item-title {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.notification-remove {
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  opacity: 0.5;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: var(--border-radius-sm);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.notification-remove:hover {
+  opacity: 1;
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.notification-message {
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  margin: 0 0 var(--spacing-sm) 0;
+  opacity: 0.9;
+}
+
+.notification-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.notification-time {
+  font-size: 0.8125rem;
+  color: var(--color-text-primary);
+  opacity: 0.7;
+}
+
+.notification-type {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  padding: 2px 8px;
+  border-radius: var(--border-radius-md);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.type-booking { background: var(--color-success-light); color: var(--color-success); }
+.type-benefit { background: var(--color-info-light); color: var(--color-info); }
+.type-system { background: var(--color-primary-light); color: var(--color-primary); }
+.type-quote { background: var(--color-accent-light); color: var(--color-accent); }
+.type-announcement { background: var(--color-primary-light); color: var(--color-primary); }
+.type-photo { background: var(--color-secondary-light); color: var(--color-secondary); }
+
+/* No Notifications State */
+.no-notifications {
+  padding: var(--spacing-xxl);
+  text-align: center;
+}
+
+.no-notifications-icon {
+  font-size: 3rem;
+  color: var(--color-light-gray);
+  margin-bottom: var(--spacing-lg);
+}
+
+.no-notifications h4 {
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.no-notifications p {
+  color: var(--color-text-primary);
+  opacity: 0.8;
+  margin: 0;
+}
+
+/* Footer */
+.notification-footer {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.notification-footer .btn-text {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  width: 100%;
+}
+
+.notification-footer .btn-text:hover {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .notification-panel {
+    width: 90vw;
+    max-width: 400px;
+    right: var(--spacing-md);
+    left: var(--spacing-md);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .notification-panel {
+    width: calc(100vw - 32px);
+    right: var(--spacing-md);
+    left: var(--spacing-md);
+  }
+
+  .notification-header {
+    padding: var(--spacing-md);
+  }
+
+  .notification-item {
+    padding: var(--spacing-md);
+  }
+
+  .notification-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.875rem;
+  }
+
+  .notification-item-title {
+    font-size: 0.875rem;
+  }
+
+  .notification-message {
+    font-size: 0.8125rem;
+  }
+
+  .notification-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+}
+
+/* Animation for notification count badge */
+.notification-ring-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--color-error);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-bold);
+  padding: 2px 6px;
+  border-radius: var(--border-radius-full);
+  min-width: 18px;
+  text-align: center;
+  animation: ringPulse 2s infinite;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+}
+
+@keyframes ringPulse {
+  0% { 
+    transform: scale(1);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+  }
+  50% { 
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.2);
+  }
+  100% { 
+    transform: scale(1);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .notification-panel {
+    border-width: 2px;
+  }
+
+  .notification-item.unread {
+    border-left-width: 4px;
+  }
+
+  .unread-badge,
+  .notification-ring-badge {
+    border: 1px solid var(--color-white);
+  }
+}

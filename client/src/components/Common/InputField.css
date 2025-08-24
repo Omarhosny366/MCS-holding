@@ -1,0 +1,74 @@
+/* Enhanced Input Field Styles */
+
+.input-field-container {
+  margin-bottom: var(--spacing-md);
+}
+
+.input-field-container .form-label {
+  display: block;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+  font-size: 0.875rem;
+}
+
+.input-field-container .form-label.required::after {
+  content: '*';
+  color: var(--color-error);
+  font-weight: var(--font-weight-bold);
+  margin-left: 2px;
+}
+
+.input-field-container .form-control {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 2px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  font-family: var(--font-family-primary);
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  background-color: var(--color-white);
+  box-sizing: border-box;
+}
+
+.input-field-container .form-control:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(42, 125, 225, 0.1);
+}
+
+.input-field-container .form-control.error {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.input-field-container .form-control:disabled {
+  background-color: var(--color-surface);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.input-field-container .form-control[type="textarea"] {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.4;
+}
+
+.input-field-container .error-message {
+  color: var(--color-error);
+  font-size: 0.8125rem;
+  margin-top: var(--spacing-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+/* Color variables for consistency */
+:root {
+  --color-error: #dc3545;
+  --color-border: #e0e0e0;
+  --color-secondary: #2a7de1;
+  --color-text-primary: #333333;
+  --color-surface: #f8f9fa;
+  --color-white: #ffffff;
+}

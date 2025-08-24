@@ -1,0 +1,372 @@
+/* Benefit Card Component Styles */
+
+.benefit-card {
+  position: relative;
+  background: var(--color-white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-xl);
+  transition: all 0.3s ease;
+  border-left: 4px solid var(--color-secondary);
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.benefit-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Category-specific colors */
+.category-health {
+  border-left-color: #28a745;
+}
+
+.category-education {
+  border-left-color: var(--color-secondary);
+}
+
+.category-workplace {
+  border-left-color: var(--color-accent);
+}
+
+.category-family {
+  border-left-color: #e91e63;
+}
+
+.category-financial {
+  border-left-color: #ff9800;
+}
+
+/* Card Header */
+.benefit-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.benefit-icon {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.benefit-title-section {
+  flex: 1;
+}
+
+.benefit-title {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+  line-height: 1.3;
+}
+
+.deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 4px var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.deadline-badge.normal {
+  background: rgba(42, 125, 225, 0.1);
+  color: var(--color-secondary);
+}
+
+.deadline-badge.urgent {
+  background: rgba(247, 148, 29, 0.1);
+  color: var(--color-accent);
+  animation: pulse 2s infinite;
+}
+
+.deadline-badge.expired {
+  background: rgba(220, 53, 69, 0.1);
+  color: var(--color-error);
+}
+
+/* Description */
+.benefit-description {
+  margin-bottom: var(--spacing-lg);
+}
+
+.benefit-description p {
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+/* Details Section */
+.benefit-details {
+  flex: 1;
+  margin-bottom: var(--spacing-lg);
+}
+
+.benefit-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+.benefit-section:last-child {
+  margin-bottom: 0;
+}
+
+.benefit-section h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.benefit-section h4 i {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+}
+
+.benefit-list,
+.requirements-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.benefit-list li,
+.requirements-list li {
+  position: relative;
+  padding-left: var(--spacing-lg);
+  margin-bottom: var(--spacing-xs);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.benefit-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #28a745;
+  font-weight: var(--font-weight-bold);
+  font-size: 0.875rem;
+}
+
+.requirements-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-secondary);
+  font-weight: var(--font-weight-bold);
+  font-size: 1rem;
+}
+
+/* Card Footer */
+.benefit-card-footer {
+  margin-top: auto;
+}
+
+.apply-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-accent);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius-lg);
+  font-family: var(--font-family-primary);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.apply-btn:hover:not(.disabled) {
+  background: #e08419;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.apply-btn.disabled {
+  background: var(--color-light-gray);
+  color: var(--color-text-primary);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.apply-btn i {
+  font-size: 0.875rem;
+}
+
+/* Card Decoration */
+.card-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.decoration-circle {
+  position: absolute;
+  background: var(--color-light-gray);
+  border-radius: 50%;
+  opacity: 0.03;
+}
+
+.circle-1 {
+  width: 120px;
+  height: 120px;
+  top: -60px;
+  right: -60px;
+}
+
+.circle-2 {
+  width: 80px;
+  height: 80px;
+  bottom: -40px;
+  left: -40px;
+}
+
+/* Category-specific icon backgrounds */
+.category-health .benefit-icon {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.category-education .benefit-icon {
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+}
+
+.category-workplace .benefit-icon {
+  background: linear-gradient(135deg, var(--color-accent), #ff9800);
+}
+
+.category-family .benefit-icon {
+  background: linear-gradient(135deg, #e91e63, #ad1457);
+}
+
+.category-financial .benefit-icon {
+  background: linear-gradient(135deg, #ff9800, #f57c00);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .benefit-card {
+    padding: var(--spacing-lg);
+  }
+  
+  .benefit-card-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-sm);
+  }
+  
+  .benefit-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem;
+  }
+  
+  .benefit-title {
+    font-size: 1.125rem;
+    text-align: center;
+  }
+  
+  .deadline-badge {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .benefit-card {
+    padding: var(--spacing-md);
+  }
+  
+  .benefit-title {
+    font-size: 1rem;
+  }
+  
+  .benefit-description p {
+    font-size: 0.875rem;
+  }
+  
+  .benefit-list li,
+  .requirements-list li {
+    font-size: 0.8125rem;
+    padding-left: var(--spacing-md);
+  }
+  
+  .apply-btn {
+    font-size: 0.875rem;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+}
+
+/* Animation for urgent deadline badge */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(247, 148, 29, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(247, 148, 29, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(247, 148, 29, 0);
+  }
+}
+
+/* Focus states for accessibility */
+.apply-btn:focus {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .benefit-card {
+    border: 2px solid var(--color-border);
+  }
+  
+  .deadline-badge.normal {
+    background: var(--color-secondary);
+    color: var(--color-white);
+  }
+  
+  .deadline-badge.urgent {
+    background: var(--color-accent);
+    color: var(--color-white);
+  }
+  
+  .deadline-badge.expired {
+    background: var(--color-error);
+    color: var(--color-white);
+  }
+}

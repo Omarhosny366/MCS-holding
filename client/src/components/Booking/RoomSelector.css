@@ -1,0 +1,223 @@
+/* Room Selector Component Styles */
+
+.room-selector-container {
+  background: var(--color-white);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  min-height: 300px;
+}
+
+/* Placeholder State */
+.room-selector-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 250px;
+  color: var(--color-text-primary);
+  opacity: 0.6;
+}
+
+.placeholder-icon {
+  font-size: 3rem;
+  color: var(--color-light-gray);
+  margin-bottom: var(--spacing-md);
+}
+
+.placeholder-text {
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  max-width: 300px;
+}
+
+/* Room Grid */
+.room-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.room-card {
+  background: var(--color-white);
+  border: 2px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-family-primary);
+  text-align: left;
+  width: 100%;
+}
+
+.room-card:hover {
+  border-color: var(--color-secondary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.room-card.selected {
+  border-color: var(--color-accent);
+  background: rgba(247, 148, 29, 0.05);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Room Header */
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.room-name {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin: 0;
+  flex: 1;
+}
+
+.room-capacity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background: rgba(42, 125, 225, 0.1);
+  color: var(--color-secondary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.room-capacity i {
+  font-size: 0.875rem;
+}
+
+/* Room Location */
+.room-location {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+}
+
+.room-location i {
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+  width: 16px;
+}
+
+/* Room Amenities */
+.room-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.amenity-tag {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  padding: 4px var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-border);
+}
+
+.room-card.selected .amenity-tag {
+  background: rgba(247, 148, 29, 0.1);
+  border-color: rgba(247, 148, 29, 0.3);
+  color: var(--color-accent);
+}
+
+.amenity-more {
+  background: var(--color-light-gray);
+  color: var(--color-white);
+  padding: 4px var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.room-card.selected .amenity-more {
+  background: var(--color-accent);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .room-selector-container {
+    padding: var(--spacing-md);
+  }
+  
+  .room-card {
+    padding: var(--spacing-md);
+  }
+  
+  .room-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+  
+  .room-name {
+    font-size: 1.125rem;
+  }
+  
+  .room-capacity {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .room-card {
+    padding: var(--spacing-sm);
+  }
+  
+  .room-name {
+    font-size: 1rem;
+  }
+  
+  .room-location {
+    font-size: 0.875rem;
+  }
+  
+  .amenity-tag,
+  .amenity-more {
+    font-size: 0.75rem;
+    padding: 2px var(--spacing-xs);
+  }
+}
+
+/* Focus states for accessibility */
+.room-card:focus {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .room-card {
+    border-width: 2px;
+  }
+  
+  .room-card.selected {
+    border-width: 3px;
+    background: var(--color-accent);
+    color: var(--color-white);
+  }
+  
+  .room-card.selected .room-name,
+  .room-card.selected .room-location {
+    color: var(--color-white);
+  }
+  
+  .room-card.selected .room-capacity {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--color-white);
+  }
+}

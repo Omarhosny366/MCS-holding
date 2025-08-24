@@ -1,0 +1,240 @@
+/* Auth Header Styles for Login Pages */
+
+.auth-header {
+  background: var(--color-primary);
+  color: var(--color-white);
+  position: relative;
+  padding: var(--spacing-lg) 0;
+  min-height: 100px;
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--spacing-xl);
+  position: relative;
+}
+
+/* Logo Section */
+.auth-header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.auth-logo-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.3s ease;
+}
+
+.auth-logo-link:hover {
+  opacity: 0.9;
+}
+
+.auth-logo-image {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+.auth-logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.auth-company-name {
+  font-size: 1.6rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+  line-height: 1;
+}
+
+.auth-portal-subtitle {
+  font-size: 0.85rem;
+  font-weight: var(--font-weight-regular);
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1;
+}
+
+/* Page Info Section */
+.auth-header-info {
+  text-align: center;
+  flex: 1;
+}
+
+.auth-page-title {
+  font-size: 2rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+  margin-bottom: var(--spacing-xs);
+  line-height: 1.2;
+}
+
+.auth-page-subtitle {
+  font-size: 1rem;
+  font-weight: var(--font-weight-regular);
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Navigation Section */
+.auth-header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.auth-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-white);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  font-size: 0.9rem;
+  border-radius: var(--border-radius-md);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.auth-nav-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.auth-nav-link i {
+  font-size: 1rem;
+}
+
+.auth-nav-link.admin-nav-link {
+  background: rgba(247, 148, 29, 0.15);
+  border-color: rgba(247, 148, 29, 0.3);
+  color: var(--color-white);
+}
+
+.auth-nav-link.admin-nav-link:hover {
+  background: rgba(247, 148, 29, 0.25);
+  border-color: rgba(247, 148, 29, 0.5);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .auth-header-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: var(--spacing-lg);
+  }
+
+  .auth-page-title {
+    font-size: 1.8rem;
+  }
+
+  .auth-page-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .auth-header-nav {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-header {
+    min-height: 90px;
+  }
+
+  .auth-header-container {
+    padding: 0 var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+
+  .auth-logo-image {
+    height: 45px;
+  }
+
+  .auth-company-name {
+    font-size: 1.4rem;
+  }
+
+  .auth-portal-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .auth-page-title {
+    font-size: 1.6rem;
+  }
+
+  .auth-page-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .auth-header-nav {
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .auth-nav-link {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-header {
+    min-height: 80px;
+    padding: var(--spacing-md) 0;
+  }
+
+  .auth-header-container {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .auth-logo-text {
+    display: none;
+  }
+
+  .auth-logo-image {
+    height: 40px;
+  }
+
+  .auth-page-title {
+    font-size: 1.4rem;
+  }
+
+  .auth-page-subtitle {
+    font-size: 0.85rem;
+    padding: 0 var(--spacing-sm);
+  }
+
+  .auth-nav-link span {
+    display: none;
+  }
+
+  .auth-nav-link {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--border-radius-full);
+  }
+}
+
+/* Focus styles for accessibility */
+.auth-logo-link:focus,
+.auth-nav-link:focus {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}

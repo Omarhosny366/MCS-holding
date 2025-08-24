@@ -1,0 +1,205 @@
+/* Button Hover Color Improvements for MCS Holdings Portal */
+/* Ensures better contrast and visibility on white backgrounds */
+
+/* Enhanced button hover states with better contrast */
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s ease;
+}
+
+/* Primary button improvements */
+.btn-primary:hover:not(:disabled) {
+  background-color: #002a56; /* Darker than default primary */
+  border-color: #002a56;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(0, 59, 117, 0.3);
+}
+
+/* Secondary button improvements */
+.btn-secondary:hover:not(:disabled) {
+  background-color: #1e6bc7; /* Darker secondary */
+  border-color: #1e6bc7;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(42, 125, 225, 0.3);
+}
+
+/* Accent button improvements */
+.btn-accent:hover:not(:disabled) {
+  background-color: #e08419; /* Darker accent */
+  border-color: #e08419;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(247, 148, 29, 0.3);
+}
+
+/* Outline button improvements - ensure never white on white */
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white) !important; /* Force white text */
+  box-shadow: 0 2px 8px rgba(0, 59, 117, 0.2);
+}
+
+/* Success button improvements */
+.btn-success:hover:not(:disabled) {
+  background-color: #218838;
+  border-color: #1e7e34;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+/* Warning button improvements */
+.btn-warning:hover:not(:disabled) {
+  background-color: #e0a800;
+  border-color: #d39e00;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+}
+
+/* Error/Danger button improvements */
+.btn-error:hover:not(:disabled), 
+.btn-danger:hover:not(:disabled) {
+  background-color: #c82333;
+  border-color: #bd2130;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* Info button improvements */
+.btn-info:hover:not(:disabled) {
+  background-color: #138496;
+  border-color: #117a8b;
+  color: var(--color-white);
+  box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+}
+
+/* Light button improvements - ensure good contrast */
+.btn-light:hover:not(:disabled) {
+  background-color: var(--color-light-gray);
+  border-color: var(--color-dark-gray);
+  color: var(--color-dark-gray) !important; /* Dark text on light background */
+  box-shadow: 0 2px 8px rgba(90, 89, 92, 0.1);
+}
+
+/* Text-only button improvements */
+.btn-text:hover:not(:disabled) {
+  background-color: rgba(0, 59, 117, 0.1);
+  color: var(--color-primary);
+  border-radius: var(--border-radius-md);
+}
+
+/* Link-style button improvements */
+.btn-link:hover:not(:disabled),
+.link-button:hover {
+  color: #002a56 !important; /* Darker blue for better contrast */
+  text-decoration: underline;
+  background: transparent;
+}
+
+/* Small button hover improvements */
+.btn-sm:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Large button hover improvements */
+.btn-lg:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Icon-only button improvements */
+.btn-icon:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: var(--border-radius-full);
+  transform: scale(1.05);
+}
+
+/* Notification panel button improvements */
+.notification-panel .btn-text:hover {
+  background: rgba(0, 59, 117, 0.1);
+  color: var(--color-primary);
+}
+
+/* Modal close button improvements */
+.modal-close-button:hover {
+  background: rgba(220, 53, 69, 0.1);
+  color: var(--color-error);
+  transform: scale(1.1);
+}
+
+/* Card action button improvements */
+.card-actions .btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* Dropdown toggle button improvements */
+.dropdown-toggle:hover:not(:disabled) {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+/* Tab button improvements */
+.tab-button:hover:not(.active) {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+/* Pagination button improvements */
+.pagination .page-link:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+/* Filter button improvements */
+.filter-button:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border: 1px solid var(--color-primary);
+}
+
+/* Search button improvements */
+.search-button:hover {
+  background-color: var(--color-secondary);
+  color: var(--color-white);
+  box-shadow: 0 2px 8px rgba(42, 125, 225, 0.2);
+}
+
+/* Focus states for accessibility */
+.btn:focus:not(:disabled) {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* Ensure disabled buttons don't have hover effects */
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn:hover:not(:disabled) {
+    border: 2px solid currentColor;
+  }
+  
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--color-dark-gray);
+    color: var(--color-white) !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled) {
+    transform: none;
+    transition: background-color 0.1s ease;
+  }
+}
