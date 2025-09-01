@@ -9,8 +9,13 @@ import './ManageBenefits.css';
 const ManageBenefits = () => {
   const [benefits, setBenefits] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
+  const [benefitApplications, setBenefitApplications] = useState([]);
+  const [pendingReminders, setPendingReminders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('benefits');
+  const [selectedBenefitId, setSelectedBenefitId] = useState(null);
   const [showBenefitModal, setShowBenefitModal] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -30,6 +35,84 @@ const ManageBenefits = () => {
     benefitDetails: [''],
     icon: 'fas fa-gift'
   });
+
+  // Load analytics data
+  const loadAnalytics = async () => {
+    try {
+      setAnalyticsLoading(true);
+      const token = localStorage.getItem('token');
+      
+      // Load feedback overview
+      const analyticsResponse = await fetch('/api/feedback/admin/overview', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      if (analyticsResponse.ok) {
+        const analyticsResult = await analyticsResponse.json();
+        setAnalytics(analyticsResult.data);
+      }
+
+      // Load pending reminders
+      const remindersResponse = await fetch('/api/feedback/admin/reminders/pending', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      if (remindersResponse.ok) {
+        const remindersResult = await remindersResponse.json();
+        setPendingReminders(remindersResult.data.reminders || []);
+      }
+    } catch (error) {
+      console.error('Error loading analytics:', error);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  };
+
+  // Load benefit applications with feedback status
+  const loadBenefitApplications = async (benefitId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/feedback/admin/benefits/${benefitId}/applications`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        setBenefitApplications(result.data.applications || []);
+      }
+    } catch (error) {
+      console.error('Error loading benefit applications:', error);
+    }
+  };
+
+  // Send manual reminder
+  const sendManualReminder = async (applicationId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/feedback/admin/applications/${applicationId}/reminder`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reason: 'Manual admin reminder' })
+      });
+      
+      if (response.ok) {
+        alert('Reminder sent successfully!');
+        // Refresh the data
+        if (selectedBenefitId) {
+          loadBenefitApplications(selectedBenefitId);
+        }
+      } else {
+        const result = await response.json();
+        alert('Failed to send reminder: ' + (result.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error sending reminder:', error);
+      alert('Failed to send reminder. Please try again.');
+    }
+  };
 
   // Load benefits and applications from real API
   const loadData = async () => {
@@ -91,6 +174,13 @@ const ManageBenefits = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Load analytics when analytics tab is selected
+  useEffect(() => {
+    if (activeTab === 'analytics') {
+      loadAnalytics();
+    }
+  }, [activeTab]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -396,13 +486,20 @@ const ManageBenefits = () => {
                 <i className="fas fa-file-alt"></i>
                 Applications ({applications.length})
               </button>
+              <button
+                className={`tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
+                onClick={() => setActiveTab('analytics')}
+              >
+                <i className="fas fa-chart-bar"></i>
+                Analytics & Feedback
+              </button>
             </div>
           </div>
         </section>
 
         <section className="admin-content">
           <div className="container">
-            {activeTab === 'benefits' ? (
+            {activeTab === 'benefits' && (
               <div className="benefits-section">
                 <div className="content-header">
                   <h2>Employee Benefits ({benefits.length})</h2>
@@ -432,7 +529,9 @@ const ManageBenefits = () => {
                   ))}
                 </div>
               </div>
-            ) : (
+            )}
+
+            {activeTab === 'applications' && (
               <div className="applications-section">
                 <div className="content-header">
                   <h2>Benefit Applications ({applications.length})</h2>
@@ -481,6 +580,188 @@ const ManageBenefits = () => {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="analytics-section">
+                {analyticsLoading ? (
+                  <Loading />
+                ) : (
+                  <>
+                    {/* Analytics Overview */}
+                    <div className="content-header">
+                      <h2>Analytics & Feedback Overview</h2>
+                    </div>
+
+                    {analytics && (
+                      <div className="analytics-overview">
+                        <div className="stats-grid">
+                          <div className="stat-card">
+                            <div className="stat-icon">
+                              <i className="fas fa-paper-plane"></i>
+                            </div>
+                            <div className="stat-content">
+                              <h3>{analytics.reminderStatistics?.totalScheduled || 0}</h3>
+                              <p>Reminders Scheduled</p>
+                            </div>
+                          </div>
+                          
+                          <div className="stat-card">
+                            <div className="stat-icon">
+                              <i className="fas fa-envelope-open"></i>
+                            </div>
+                            <div className="stat-content">
+                              <h3>{analytics.reminderStatistics?.remindersSent || 0}</h3>
+                              <p>Reminders Sent</p>
+                            </div>
+                          </div>
+
+                          <div className="stat-card">
+                            <div className="stat-icon">
+                              <i className="fas fa-reply"></i>
+                            </div>
+                            <div className="stat-content">
+                              <h3>{analytics.feedbackOverview?.length || 0}</h3>
+                              <p>Feedback Responses</p>
+                            </div>
+                          </div>
+
+                          <div className="stat-card">
+                            <div className="stat-icon">
+                              <i className="fas fa-clock"></i>
+                            </div>
+                            <div className="stat-content">
+                              <h3>{pendingReminders.length}</h3>
+                              <p>Pending Reminders</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Benefit Selection for Detailed Analytics */}
+                    <div className="analytics-controls">
+                      <h3>Detailed Analytics by Benefit</h3>
+                      <select 
+                        value={selectedBenefitId || ''} 
+                        onChange={(e) => {
+                          setSelectedBenefitId(e.target.value);
+                          if (e.target.value) {
+                            loadBenefitApplications(e.target.value);
+                          }
+                        }}
+                        className="form-control benefit-selector"
+                      >
+                        <option value="">Select a benefit to view details</option>
+                        {benefits.map(benefit => (
+                          <option key={benefit._id} value={benefit._id}>
+                            {benefit.title} ({benefit.applicationsCount || 0} applications)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Benefit Applications with Feedback Status */}
+                    {selectedBenefitId && (
+                      <div className="benefit-applications">
+                        <h3>Applications & Feedback Status</h3>
+                        <div className="applications-table">
+                          {benefitApplications.length === 0 ? (
+                            <div className="empty-state">
+                              <p>No applications found for this benefit.</p>
+                            </div>
+                          ) : (
+                            <div className="table-container">
+                              <table className="admin-table">
+                                <thead>
+                                  <tr>
+                                    <th>Applicant</th>
+                                    <th>Email</th>
+                                    <th>Applied Date</th>
+                                    <th>Feedback Status</th>
+                                    <th>Rating</th>
+                                    <th>Actually Applied</th>
+                                    <th>Actions</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {benefitApplications.map(app => (
+                                    <tr key={app._id}>
+                                      <td>{app.applicationData.personalInfo.name}</td>
+                                      <td>{app.applicationData.personalInfo.email}</td>
+                                      <td>{new Date(app.createdAt).toLocaleDateString()}</td>
+                                      <td>
+                                        <span className={`status-badge ${app.feedbackStatus?.status || 'pending'}`}>
+                                          {app.feedbackStatus?.responded ? 'Responded' : 'Pending'}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        {app.feedbackStatus?.rating ? (
+                                          <div className="rating-display">
+                                            {[...Array(5)].map((_, i) => (
+                                              <i key={i} className={`fas fa-star ${i < app.feedbackStatus.rating ? 'active' : ''}`}></i>
+                                            ))}
+                                          </div>
+                                        ) : '-'}
+                                      </td>
+                                      <td>
+                                        {app.feedbackStatus?.responded ? (
+                                          <span className={app.feedbackStatus.actuallyApplied ? 'text-success' : 'text-warning'}>
+                                            {app.feedbackStatus.actuallyApplied ? 'Yes' : 'No'}
+                                          </span>
+                                        ) : '-'}
+                                      </td>
+                                      <td>
+                                        {!app.feedbackStatus?.responded && (
+                                          <button 
+                                            className="btn btn-sm btn-outline"
+                                            onClick={() => sendManualReminder(app._id)}
+                                            title="Send manual reminder"
+                                          >
+                                            <i className="fas fa-paper-plane"></i>
+                                            Remind
+                                          </button>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Pending Reminders */}
+                    {pendingReminders.length > 0 && (
+                      <div className="pending-reminders">
+                        <h3>Pending Reminders ({pendingReminders.length})</h3>
+                        <div className="reminders-list">
+                          {pendingReminders.map(reminder => (
+                            <div key={reminder._id} className="reminder-item">
+                              <div className="reminder-info">
+                                <h4>{reminder.applicationData.personalInfo.name}</h4>
+                                <p>{reminder.benefit.title}</p>
+                                <span className="reminder-date">
+                                  Applied: {new Date(reminder.createdAt).toLocaleDateString()}
+                                </span>
+                              </div>
+                              <button 
+                                className="btn btn-sm btn-primary"
+                                onClick={() => sendManualReminder(reminder._id)}
+                              >
+                                <i className="fas fa-paper-plane"></i>
+                                Send Reminder
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>

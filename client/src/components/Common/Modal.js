@@ -18,15 +18,13 @@ const Modal = ({
       // Store the previously focused element
       previousFocus.current = document.activeElement;
       
-      // Don't focus the modal container to avoid interfering with form inputs
-      // The modal is accessible via role and aria attributes
-      
       // Prevent body scroll
       document.body.style.overflow = 'hidden';
       
       // Add escape key listener
       const handleEscape = (e) => {
-        if (e.key === 'Escape') {
+        // Only close on escape if not currently typing in an input
+        if (e.key === 'Escape' && !e.target.matches('input, textarea, select')) {
           onClose();
         }
       };
@@ -37,8 +35,8 @@ const Modal = ({
         document.removeEventListener('keydown', handleEscape);
         document.body.style.overflow = 'unset';
         
-        // Restore focus to previously focused element
-        if (previousFocus.current) {
+        // Only restore focus if the modal is closing and no input is currently focused
+        if (previousFocus.current && !document.activeElement.matches('input, textarea, select')) {
           previousFocus.current.focus();
         }
       };
@@ -54,7 +52,10 @@ const Modal = ({
   };
 
   const handleModalClick = (e) => {
-    e.stopPropagation();
+    // Only stop propagation if it's not from an input element or its related events
+    if (!e.target.matches('input, textarea, select, button, [role="button"]')) {
+      e.stopPropagation();
+    }
   };
 
   return (
@@ -69,7 +70,6 @@ const Modal = ({
         ref={modalRef}
         className={`modal-container modal-${size}`}
         onClick={handleModalClick}
-        tabIndex={-1}
       >
         {/* Modal Header */}
         {(title || showCloseButton) && (

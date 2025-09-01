@@ -6,7 +6,7 @@
   box-shadow: var(--shadow-md);
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: var(--z-header);
 }
 
 .header-container {
@@ -180,18 +180,21 @@
 .slide-menu {
   position: fixed;
   top: 70px;
-  right: -400px;
+  right: -100%;
   width: 350px;
+  max-width: 350px;
   height: calc(100vh - 70px);
   background: var(--color-white);
   box-shadow: var(--shadow-lg);
   transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 999;
+  z-index: calc(var(--z-notification) + 10);
   overflow-y: auto;
+  border-left: 1px solid var(--color-border);
 }
 
 .slide-menu-open {
-  right: 0;
+  right: 0 !important;
+  transform: translateX(0) !important;
 }
 
 .slide-menu-content {
@@ -199,6 +202,9 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Menu User Section */
@@ -376,14 +382,14 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 998;
+  z-index: calc(var(--z-notification) + 5);
   backdrop-filter: blur(2px);
 }
 
 /* Notification Container */
 .notification-container {
   position: relative;
-  z-index: 1001;
+  z-index: var(--z-notification, 1001);
 }
 
 /* Responsive Design */
@@ -407,9 +413,14 @@
 
   .slide-menu {
     width: 100%;
+    max-width: 100%;
     right: -100%;
     top: 65px;
     height: calc(100vh - 65px);
+  }
+
+  .menu-overlay {
+    top: 65px;
   }
 
   .header-notification-btn {
@@ -432,8 +443,15 @@
   }
 
   .slide-menu {
+    width: 100%;
+    max-width: 100%;
     top: 60px;
     height: calc(100vh - 60px);
+    right: -100%;
+  }
+
+  .menu-overlay {
+    top: 60px;
   }
 
   .slide-menu-content {

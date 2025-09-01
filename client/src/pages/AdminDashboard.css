@@ -3,6 +3,28 @@
 .admin-dashboard {
   min-height: 100vh;
   background-color: var(--color-background);
+  transition: filter 0.3s ease;
+}
+
+/* Blur effect when menu is open */
+body.menu-open .admin-dashboard .admin-header,
+body.menu-open .admin-dashboard .management-sections,
+body.menu-open .admin-dashboard .recent-activity {
+  filter: blur(2px);
+  pointer-events: none;
+  transition: filter 0.3s ease;
+}
+
+/* Prevent interaction with blurred content */
+body.menu-open .admin-dashboard .management-card {
+  pointer-events: none;
+}
+
+/* Ensure quote section doesn't get affected by admin blur */
+body.menu-open .quote-section,
+body.menu-open .quote-section * {
+  filter: none !important;
+  pointer-events: auto !important;
 }
 
 /* Admin Header */
@@ -10,6 +32,8 @@
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   color: var(--color-white);
   padding: var(--spacing-xxl) 0;
+  position: relative;
+  z-index: var(--z-base);
 }
 
 .header-content {
@@ -97,6 +121,7 @@
   transition: all 0.3s ease;
   border: 2px solid transparent;
   position: relative;
+  z-index: var(--z-base);
   overflow: hidden;
 }
 

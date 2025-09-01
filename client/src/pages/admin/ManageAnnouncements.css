@@ -3,6 +3,8 @@
 .manage-announcements {
   min-height: 100vh;
   background-color: var(--color-background);
+  position: relative;
+  z-index: var(--z-base);
 }
 
 /* Admin Header */
@@ -10,6 +12,8 @@
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   color: var(--color-white);
   padding: var(--spacing-xl) 0;
+  position: relative;
+  z-index: var(--z-sticky);
 }
 
 .header-content {
@@ -70,6 +74,8 @@
   padding: var(--spacing-lg) 0;
   border-bottom: 2px solid var(--color-border);
   box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: var(--z-sticky);
 }
 
 .filter-controls {
@@ -560,7 +566,7 @@
   border-top: 2px solid #e2e8f0;
   margin-top: 32px;
   position: relative;
-  z-index: 10;
+  z-index: var(--z-base);
   background: #ffffff;
 }
 

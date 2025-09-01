@@ -1,0 +1,230 @@
+/* 
+ * Focus and Z-Index Management CSS
+ * Simplified and targeted fixes for form interaction issues
+ */
+
+/* Global z-index layering system */
+:root {
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 500;
+  --z-header: 1000;
+  --z-sidebar: 1100;
+  --z-modal-backdrop: 9000;
+  --z-modal: 9010;
+  --z-notification: 10000;
+  --z-tooltip: 10010;
+}
+
+/* Ensure header stays above regular content but below modals */
+.header,
+.navbar,
+[class*="header"] {
+  z-index: var(--z-header);
+  position: relative;
+}
+
+/* Ensure slide menu is properly positioned above all other elements */
+.slide-menu {
+  z-index: calc(var(--z-notification) + 10) !important;
+  position: fixed !important;
+}
+
+.menu-overlay {
+  z-index: calc(var(--z-notification) + 5) !important;
+}
+
+/* Admin page specific z-index fixes */
+.manage-announcements .slide-menu {
+  z-index: calc(var(--z-notification) + 15) !important;
+}
+
+.manage-announcements .menu-overlay {
+  z-index: calc(var(--z-notification) + 10) !important;
+}
+
+/* Ensure modal elements have proper z-index */
+.modal-overlay {
+  z-index: var(--z-modal-backdrop);
+}
+
+.modal-container {
+  z-index: var(--z-modal);
+}
+
+/* Fix for notification panel z-index */
+.notification-container,
+.notification-panel {
+  z-index: var(--z-notification);
+}
+
+/* Ensure form inputs work properly without aggressive overrides */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+textarea,
+select {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+/* When focused, ensure inputs are above dropdowns */
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="tel"]:focus,
+input[type="url"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+select:focus {
+  z-index: var(--z-dropdown);
+  isolation: isolate;
+}
+
+/* Form controls with consistent styling */
+.form-control,
+.form-input,
+.form-textarea,
+.form-select {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.form-control:focus,
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  z-index: var(--z-dropdown);
+  isolation: isolate;
+}
+
+/* Fix for search components */
+.search-box,
+.search-container {
+  position: relative;
+  z-index: var(--z-dropdown);
+}
+
+.search-dropdown {
+  z-index: calc(var(--z-dropdown) + 1);
+}
+
+/* Modal form inputs need higher z-index */
+.modal-container input,
+.modal-container textarea,
+.modal-container select {
+  z-index: calc(var(--z-modal) + 1);
+  position: relative;
+}
+
+.modal-container input:focus,
+.modal-container textarea:focus,
+.modal-container select:focus {
+  z-index: calc(var(--z-modal) + 2);
+}
+
+/* Fix for tooltips */
+.tooltip,
+[class*="tooltip"] {
+  z-index: var(--z-tooltip);
+}
+
+/* Fix for focus rings getting clipped */
+*:focus {
+  isolation: isolate;
+}
+
+/* Ensure text selection works properly */
+body,
+p,
+span,
+div,
+h1, h2, h3, h4, h5, h6,
+.text-content {
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+}
+
+/* Buttons should not interfere with text selection */
+button,
+.btn {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Remove aggressive pointer-events rules that were causing issues */
+*::before,
+*::after {
+  pointer-events: auto;
+}
+
+/* Only disable pointer events on purely decorative elements */
+.decoration-element,
+.loading-spinner,
+.background-decoration {
+  pointer-events: none;
+}
+
+/* Ensure interactive elements always work */
+button,
+input,
+textarea,
+select,
+a,
+[role="button"],
+[tabindex] {
+  pointer-events: auto;
+}
+
+/* Fix for card hover effects not interfering with content */
+.card-hover-overlay {
+  pointer-events: none;
+}
+
+.card-hover-overlay button,
+.card-hover-overlay input,
+.card-hover-overlay textarea,
+.card-hover-overlay a {
+  pointer-events: auto;
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+  
+  input:focus,
+  textarea:focus,
+  select:focus {
+    z-index: calc(var(--z-dropdown) + 5);
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  *:focus {
+    transition: none;
+  }
+}
+
+/* High contrast mode fixes */
+@media (prefers-contrast: high) {
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+}

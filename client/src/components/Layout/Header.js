@@ -27,6 +27,20 @@ const Header = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // Add/remove menu-open class to body when menu state changes
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.classList.add('menu-open');
+    } else {
+      document.body.classList.remove('menu-open');
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.classList.remove('menu-open');
+    };
+  }, [isMenuOpen]);
+
   const handleLogout = async () => {
     try {
       await logout();

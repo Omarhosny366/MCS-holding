@@ -14,9 +14,15 @@ const ManagePhotos = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
-  // const [showEditModal, setShowEditModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [editData, setEditData] = useState({
+    title: '',
+    description: '',
+    tags: '',
+    category: 'slideshow'
+  });
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -211,11 +217,92 @@ const ManagePhotos = () => {
 
   const handleEditPhoto = (photo) => {
     setSelectedPhoto(photo);
-    setUploadData({
-      files: [], title: photo.title || '', description: photo.description || '',
-      tags: (photo.tags && photo.tags.length > 0) ? photo.tags.join(', ') : '', category: photo.category || 'slideshow'
+    setEditData({
+      title: photo.title || '',
+      description: photo.description || '',
+      tags: (photo.tags && photo.tags.length > 0) ? photo.tags.join(', ') : '',
+      category: photo.category || 'slideshow'
     });
-    // setShowEditModal(true); // Edit functionality to be implemented
+    setShowEditModal(true);
+  };
+
+  const handleEditInputChange = (e) => {
+    const { name, value } = e.target;
+    setEditData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleCancelEdit = () => {
+    setShowEditModal(false);
+    setSelectedPhoto(null);
+    setEditData({
+      title: '',
+      description: '',
+      tags: '',
+      category: 'slideshow'
+    });
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    setUploading(true);
+    
+    try {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        alert('Please log in to edit photos');
+        return;
+      }
+
+      const updateData = {
+        title: editData.title.trim() || 'Untitled',
+        description: editData.description.trim(),
+        tags: editData.tags.trim() ? editData.tags.split(',').map(tag => tag.trim()) : [],
+        category: editData.category
+      };
+
+      const response = await fetch(`${API_BASE_URL}/s3-images/${selectedPhoto._id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        // Update photo in local state
+        const updatedPhoto = { ...selectedPhoto, ...updateData };
+        setPhotos(prev => prev.map(p => p._id === selectedPhoto._id ? updatedPhoto : p));
+        setFilteredPhotos(prev => prev.map(p => p._id === selectedPhoto._id ? updatedPhoto : p));
+        
+        // Show success notification
+        if (window.showNotification) {
+          window.showNotification('Photo updated successfully!', 'success');
+        } else {
+          alert('Photo updated successfully!');
+        }
+        
+        // Close modal and reset
+        setShowEditModal(false);
+        setSelectedPhoto(null);
+        setEditData({ title: '', description: '', tags: '', category: 'slideshow' });
+      } else {
+        throw new Error(result.message || 'Update failed');
+      }
+      
+    } catch (error) {
+      console.error('Edit error:', error);
+      // Show error notification
+      if (window.showNotification) {
+        window.showNotification(`Error updating photo: ${error.message}`, 'error');
+      } else {
+        alert(`Error updating photo: ${error.message}`);
+      }
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleDeletePhoto = (photo) => {
@@ -560,6 +647,102 @@ const ManagePhotos = () => {
                   <>
                     <i className="fas fa-upload"></i>
                     Upload Photos
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Edit Modal */}
+      {showEditModal && (
+        <Modal
+          isOpen={showEditModal}
+          onClose={() => !uploading && handleCancelEdit()}
+          title="Edit Photo"
+          size="large"
+        >
+          <form onSubmit={handleEditSubmit} className="photo-form">
+            <div className="form-group">
+              <label htmlFor="edit-title" className="form-label">Title</label>
+              <input
+                type="text" 
+                id="edit-title" 
+                name="title" 
+                value={editData.title}
+                onChange={handleEditInputChange}
+                className="form-control"
+                placeholder="Photo title" 
+                autoComplete="off"
+                disabled={uploading}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="edit-description" className="form-label">Description</label>
+              <textarea
+                id="edit-description" 
+                name="description" 
+                value={editData.description}
+                onChange={handleEditInputChange}
+                className="form-control form-textarea"
+                placeholder="Photo description" 
+                rows="3" 
+                autoComplete="off"
+                disabled={uploading}
+              />
+            </div>
+
+            <div className="form-grid">
+              <div className="form-group">
+                <label htmlFor="edit-category" className="form-label">Category</label>
+                <select
+                  id="edit-category" 
+                  name="category" 
+                  value={editData.category}
+                  onChange={handleEditInputChange}
+                  className="form-control" 
+                  disabled={uploading}
+                >
+                  <option value="slideshow">Slideshow</option>
+                  <option value="gallery">Gallery</option>
+                  <option value="announcement">Announcement</option>
+                  <option value="profile">Profile</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="edit-tags" className="form-label">Tags (comma separated)</label>
+                <input
+                  type="text" 
+                  id="edit-tags" 
+                  name="tags" 
+                  value={editData.tags}
+                  onChange={handleEditInputChange}
+                  className="form-control"
+                  placeholder="tag1, tag2, tag3" 
+                  autoComplete="off"
+                  disabled={uploading}
+                />
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <button type="button" onClick={handleCancelEdit} className="btn btn-outline" disabled={uploading}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-accent" disabled={uploading}>
+                {uploading ? (
+                  <>
+                    <div className="loading-spinner"></div>
+                    Updating...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-save"></i>
+                    Save Changes
                   </>
                 )}
               </button>

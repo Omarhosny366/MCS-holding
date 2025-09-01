@@ -124,7 +124,7 @@ const getBenefit = asyncHandler(async (req, res) => {
 // @route   POST /api/benefits/:id/apply
 // @access  Private
 const applyForBenefit = asyncHandler(async (req, res) => {
-  const { reason, requestedAmount, additionalInfo } = req.body;
+  const { reason, requestedAmount, additionalInfo, contactInfo } = req.body;
 
   try {
     const benefit = await Benefit.findById(req.params.id);
@@ -162,9 +162,9 @@ const applyForBenefit = asyncHandler(async (req, res) => {
       applicant: req.user._id,
       applicationData: {
         personalInfo: {
-          name: req.user.name,
-          email: req.user.email,
-          phone: req.user.profile?.phone || '',
+          name: contactInfo?.name || req.user.name,
+          email: contactInfo?.email || req.user.email,
+          phone: contactInfo?.phone || req.user.profile?.phone || '',
           department: req.user.profile?.department || '',
           position: req.user.profile?.position || '',
           startDate: req.user.createdAt
@@ -174,6 +174,9 @@ const applyForBenefit = asyncHandler(async (req, res) => {
           requestedAmount: requestedAmount || null,
           additionalInfo: additionalInfo || ''
         }
+      },
+      reminderTracking: {
+        reminderScheduled: true
       }
     });
 
@@ -184,6 +187,39 @@ const applyForBenefit = asyncHandler(async (req, res) => {
       { path: 'benefit', select: 'title category' },
       { path: 'applicant', select: 'name' }
     ]);
+
+    // Schedule reminder email for 1 week later (make it optional for now)
+    if (process.env.ENABLE_REMINDERS !== 'false') {
+      try {
+        const reminderService = require('../services/reminderService');
+        
+        if (reminderService && typeof reminderService.scheduleReminderEmail === 'function') {
+          const jobId = await reminderService.scheduleReminderEmail(
+            application._id,
+            application.applicationData.personalInfo.email,
+            application.applicationData.personalInfo.name,
+            benefit.title,
+            new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 1 week from now
+          );
+          
+          // Update application with job ID if we got one
+          if (jobId) {
+            application.reminderTracking.reminderJobId = jobId;
+            await application.save();
+          }
+          
+          console.log('Reminder scheduled successfully with job ID:', jobId);
+        } else {
+          console.warn('ReminderService not available or missing scheduleReminderEmail method');
+        }
+      } catch (reminderError) {
+        console.error('Failed to schedule reminder:', reminderError);
+        console.error('Reminder error details:', reminderError.stack);
+        // Don't fail the entire application process if reminder scheduling fails
+      }
+    } else {
+      console.log('Reminders disabled by environment variable');
+    }
 
     res.status(201).json({
       success: true,

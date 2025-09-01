@@ -81,9 +81,10 @@ const Benefits = () => {
   const handleFormSubmit = async (formData) => {
     setSubmitting(true);
     
+    // Get auth token if available (move outside try block for proper scoping)
+    const token = localStorage.getItem('token');
+    
     try {
-      // Get auth token if available
-      const token = localStorage.getItem('token');
       const headers = {
         'Content-Type': 'application/json'
       };
@@ -92,17 +93,32 @@ const Benefits = () => {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      // Submit application to real API
-      const response = await fetch('/api/benefits/applications', {
+      // Submit application to real API with new contact info structure
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+      const url = `${apiUrl}/benefits/${selectedBenefit._id}/apply`;
+      const requestBody = {
+        reason: formData.additionalComments || 'Application for benefit',
+        contactInfo: {
+          name: formData.applicantName,
+          email: formData.applicantEmail,
+          phone: formData.applicantPhone
+        },
+        additionalInfo: formData.additionalComments
+      };
+
+      const response = await fetch(url, {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          benefitId: selectedBenefit._id,
-          applicationData: formData
-        })
+        body: JSON.stringify(requestBody)
       });
-
-      const result = await response.json();
+      
+      let result;
+      try {
+        result = await response.json();
+      } catch (jsonError) {
+        console.error('Failed to parse response as JSON:', jsonError);
+        throw new Error('Invalid response from server');
+      }
 
       if (response.ok && result.success) {
         // Show success notification
@@ -127,11 +143,27 @@ const Benefits = () => {
       
     } catch (error) {
       console.error('Error submitting application:', error);
-      notify.error(error.message || 'Please check your information and try again.', 'Application Failed');
       
-      // Check for specific validation errors
-      if (error.message.includes('validation')) {
+      let errorMessage = 'Please check your information and try again.';
+      
+      if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      // Check for specific error types
+      if (error.message && error.message.includes('validation')) {
         notify.validation('Please fill in all required fields correctly.');
+      } else if (error.message && error.message.includes('network')) {
+        notify.error('Network error. Please check your connection and try again.', 'Connection Failed');
+      } else if (error.message && error.message.includes('authentication')) {
+        notify.error('Please log in again and try submitting your application.', 'Authentication Required');
+      } else {
+        notify.error(errorMessage, 'Application Failed');
+      }
+      
+      // Additional specific checks
+      if (!token) {
+        notify.error('Please log in to submit your application.', 'Login Required');
       }
     } finally {
       setSubmitting(false);

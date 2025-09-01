@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal-backdrop);
   padding: var(--spacing-md);
   animation: modalFadeIn 0.3s ease-out;
 }
@@ -27,6 +27,8 @@
   flex-direction: column;
   animation: modalSlideIn 0.3s ease-out;
   position: relative;
+  z-index: var(--z-modal);
+  isolation: isolate;
 }
 
 /* Modal Sizes */
@@ -35,7 +37,8 @@
 }
 
 .modal-medium {
-  max-width: 600px;
+  max-width: 500px;
+  max-height: 80vh;
 }
 
 .modal-large {
@@ -101,6 +104,7 @@
   flex: 1;
   scrollbar-width: thin;
   scrollbar-color: var(--color-light-gray) var(--color-surface);
+  min-height: 0; /* Ensure proper flex behavior */
 }
 
 .modal-content::-webkit-scrollbar {
@@ -263,3 +267,6 @@
 .modal-content {
   user-select: auto;
 }
+
+/* Modal form elements handled by fixFocusIssues.css */
+/* Simplified to prevent conflicts */

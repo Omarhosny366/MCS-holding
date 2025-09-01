@@ -232,18 +232,42 @@ const addReaction = asyncHandler(async (req, res) => {
 const createQuote = asyncHandler(async (req, res) => {
   const { text, author, category, source, tags, isDaily, scheduledFor } = req.body;
 
+  // Enhanced logging for debugging
+  console.log('📝 Creating quote - Request body:', req.body);
+  console.log('👤 User creating quote:', req.user ? req.user.id : 'No user');
+
+  // Validation
+  if (!text || text.trim().length < 10) {
+    return res.status(400).json({
+      success: false,
+      message: 'Quote text is required and must be at least 10 characters'
+    });
+  }
+
+  if (!author || author.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Author is required'
+    });
+  }
+
   try {
-    const quote = await Quote.create({
-      text,
-      author,
+    const quoteData = {
+      text: text.trim(),
+      author: author.trim(),
       category: category || 'motivational',
-      source,
+      source: source || null,
       tags: tags || [],
       isDaily: isDaily || false,
       scheduledFor: scheduledFor ? new Date(scheduledFor) : null,
       createdBy: req.user.id,
       status: 'active'
-    });
+    };
+
+    console.log('📦 Quote data to create:', quoteData);
+
+    const quote = await Quote.create(quoteData);
+    console.log('✅ Quote created successfully:', quote._id);
 
     await quote.populate('createdBy', 'name profile.department');
 
@@ -253,9 +277,22 @@ const createQuote = asyncHandler(async (req, res) => {
       data: { quote }
     });
   } catch (error) {
+    console.error('❌ Error creating quote:', error);
+    console.error('❌ Error details:', error.message);
+    
+    // Check if it's a validation error
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(err => err.message);
+      return res.status(400).json({
+        success: false,
+        message: 'Validation Error',
+        errors: messages
+      });
+    }
+
     res.status(400).json({
       success: false,
-      message: error.message
+      message: error.message || 'Failed to create quote'
     });
   }
 });

@@ -5,12 +5,15 @@ const User = require('../models/User');
 const emailService = require('../services/emailService');
 const bookingSlotService = require('../services/bookingSlotService');
 const notificationService = require('../services/notificationService');
+const roomAvailabilityService = require('../services/roomAvailabilityService');
 const asyncHandler = require('express-async-handler');
 
 // @desc    Search users for booking invitations
 // @route   GET /api/bookings/search-invitees
 // @access  Private
 const searchInvitees = asyncHandler(async (req, res) => {
+  console.log('🔍 Search invitees called with query:', req.query);
+  
   const { q, department, limit = 10 } = req.query;
 
   // Validate search query
@@ -23,12 +26,17 @@ const searchInvitees = asyncHandler(async (req, res) => {
 
   try {
     // Search users for invitation
+    const excludeIds = req.user?.id ? [req.user.id] : []; // Handle case where user might not exist
+    console.log('🔍 Searching with excludeIds:', excludeIds);
+    
     const users = await User.searchUsers(q.trim(), {
       limit: parseInt(limit),
       department: department || null,
-      excludeIds: [req.user?.id], // Exclude current user if available
+      excludeIds: excludeIds,
       includeInactive: false
     });
+
+    console.log('🔍 Found users:', users.length);
 
     // Format response for booking invitation context
     const invitees = users.map(user => ({
@@ -51,10 +59,11 @@ const searchInvitees = asyncHandler(async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Search invitees error:', error);
+    console.error('❌ Search invitees error:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to search users for invitation'
+      message: 'Failed to search users for invitation',
+      error: error.message
     });
   }
 });
@@ -103,7 +112,7 @@ const getSuggestedAttendees = asyncHandler(async (req, res) => {
 // @access  Public (for now, can be made private later)
 const createBooking = asyncHandler(async (req, res) => {
   try {
-    // Handle both payload formats: new format with nested structure and old format with flat structure
+    // Handle multiple payload formats: frontend format, nested format, and old format
     let {
       roomId,
       startTime,
@@ -116,14 +125,56 @@ const createBooking = asyncHandler(async (req, res) => {
       organizerDepartment,
       attendees = [],
       expectedAttendeeCount,
+      // New frontend format fields
+      organizerUserId,
+      start,
+      durationMinutes,
+      inviteeUserIds = [],
       // New format fields
       date,
       timeSlot,
       bookingDetails
     } = req.body;
 
+
+
+    // Handle frontend format (organizerUserId, start, durationMinutes)
+    if (organizerUserId && start && durationMinutes && !bookingDetails) {
+      // Get user details from organizerUserId
+      const organizer = await User.findById(organizerUserId);
+      if (!organizer) {
+        return res.status(400).json({
+          success: false,
+          message: 'Organizer user not found',
+          debug: { organizerUserId }
+        });
+      }
+      
+      // Map frontend fields to backend format
+      organizerName = organizer.name;
+      organizerEmail = organizer.email;
+      organizerPhone = organizer.phone || '';
+      organizerDepartment = organizer.department || '';
+      
+      // Keep the frontend format for new Booking model
+      startTime = new Date(start);
+      endTime = new Date(startTime.getTime() + (parseInt(durationMinutes) * 60 * 1000));
+      
+      // Convert inviteeUserIds to attendees format if provided
+      if (inviteeUserIds && inviteeUserIds.length > 0) {
+        const inviteeUsers = await User.find({ _id: { $in: inviteeUserIds } });
+        attendees = inviteeUsers.map(user => ({
+          email: user.email,
+          name: user.name,
+          phone: user.phone,
+          department: user.department
+        }));
+      }
+      
+      expectedAttendeeCount = attendees.length + 1; // +1 for organizer
+    }
     // Handle new format payload structure
-    if (bookingDetails && timeSlot && date) {
+    else if (bookingDetails && timeSlot && date) {
       // Extract from nested structure
       title = bookingDetails.title;
       description = bookingDetails.description || '';
@@ -212,11 +263,50 @@ const createBooking = asyncHandler(async (req, res) => {
         message: `Room capacity (${room.capacity}) exceeded. Expected attendees: ${expectedAttendeeCount}`
       });
     }
-
+    
     // Convert times to Date objects
     const bookingStartTime = new Date(startTime);
     const bookingEndTime = new Date(endTime);
-    const duration = Math.ceil((bookingEndTime - bookingStartTime) / (1000 * 60)); // in minutes
+    
+    // ✅ CRITICAL: Check for booking conflicts BEFORE creating booking
+    console.log('🔍 Checking for booking conflicts...');
+    console.log('🔍 Conflict check parameters:', {
+      roomId: actualRoomId,
+      startTime: bookingStartTime.toISOString(),
+      endTime: bookingEndTime.toISOString()
+    });
+    
+    const existingConflicts = await Booking.findConflicts(
+      actualRoomId, 
+      bookingStartTime, 
+      bookingEndTime
+    );
+    
+    if (existingConflicts.length > 0) {
+      console.log('❌ BOOKING CONFLICT DETECTED:', existingConflicts.length, 'existing bookings');
+      console.log('📋 Conflicting bookings:', existingConflicts.map(b => ({
+        id: b._id,
+        title: b.title,
+        start: b.start,
+        end: b.end,
+        organizer: b.organizerUserId
+      })));
+      
+      return res.status(409).json({
+        success: false,
+        message: 'Room is already booked for this time slot',
+        code: 'TIME_CONFLICT',
+        conflictingBookings: existingConflicts.map(booking => ({
+          id: booking._id,
+          title: booking.title,
+          start: booking.start,
+          end: booking.end,
+          organizerUserId: booking.organizerUserId
+        }))
+      });
+    }
+    
+    console.log('✅ No conflicts found, proceeding with booking creation');
 
     // Basic time validation
     if (bookingStartTime >= bookingEndTime) {
@@ -284,51 +374,79 @@ const createBooking = asyncHandler(async (req, res) => {
 
     console.log('Creating booking with number:', bookingNumber);
     console.log('Room ID:', roomId);
-    console.log('Room object:', room);
 
-    // Create booking
-    const booking = new Booking({
-      room: actualRoomId,
-      bookedBy: req.user?._id || null, // Optional user authentication
-      bookingDetails: {
-        title,
-        description: description || '',
-        organizer: {
-          name: organizerName,
-          email: organizerEmail,
-          phone: organizerPhone || '',
-          department: organizerDepartment || ''
-        },
-        attendees: attendees.map(attendee => ({
-          name: attendee.name,
-          email: attendee.email,
-          isExternal: attendee.isExternal || false,
-          status: 'invited'
-        })),
-        expectedAttendeeCount
-      },
-      timeSlot: {
-        startTime: bookingStartTime,
-        endTime: bookingEndTime,
-        duration,
-        isRecurring: false
-      },
-      metadata: {
-        bookingNumber: bookingNumber,
-        source: 'web'
-      },
-      status: 'confirmed' // Auto-confirm for now
-    });
+    // ✅ Use database transaction for atomic booking creation
+    const session = await mongoose.startSession();
+    let booking;
+    
+    try {
+      await session.withTransaction(async () => {
+        // Double-check for conflicts within transaction (prevents race conditions)
+        const conflictsInTransaction = await Booking.findConflicts(
+          actualRoomId, 
+          bookingStartTime, 
+          bookingEndTime
+        ).session(session);
+        
+        if (conflictsInTransaction.length > 0) {
+          throw new Error('BOOKING_CONFLICT');
+        }
+        
+        // Create booking using NEW Booking model format
+        booking = new Booking({
+          roomId: actualRoomId,
+          title: title,
+          organizerUserId: organizerUserId || req.user?._id,
+          inviteeUserIds: inviteeUserIds || [],
+          start: bookingStartTime,
+          end: bookingEndTime,
+          durationMinutes: parseInt(duration),
+          status: 'confirmed' // Auto-confirm for now
+        });
+        
+        await booking.save({ session });
+        console.log('✅ Booking created in transaction:', booking._id);
+      });
+      
+    } catch (transactionError) {
+      if (transactionError.message === 'BOOKING_CONFLICT') {
+        return res.status(409).json({
+          success: false,
+          message: 'Room is already booked for this time slot (race condition prevented)',
+          code: 'TIME_CONFLICT'
+        });
+      }
+      throw transactionError;
+    } finally {
+      await session.endSession();
+    }
 
-    console.log('Booking object created, metadata:', booking.metadata);
-
-    await booking.save();
-
-    // Populate room and user information
+    // Populate room information
     await booking.populate([
-      { path: 'room', select: 'name location capacity amenities' },
-      { path: 'bookedBy', select: 'name email' }
+      { path: 'roomId', select: 'name location capacity amenities' },
+      { path: 'organizerUserId', select: 'name email' },
+      { path: 'inviteeUserIds', select: 'name email' }
     ]);
+
+    // Update real-time room availability cache
+    try {
+      const startTime = new Date(booking.start);
+      const endTime = new Date(booking.end);
+      const durationMinutes = booking.durationMinutes;
+      const timeSlot = startTime.toTimeString().slice(0, 5); // Format: "HH:MM"
+      
+      await roomAvailabilityService.confirmBookingAndUpdateAvailability(
+        actualRoomId,
+        startTime,
+        timeSlot,
+        durationMinutes,
+        null // No lock ID for old booking system
+      );
+      console.log('✅ Room availability updated successfully');
+    } catch (availabilityError) {
+      console.error('❌ Failed to update room availability:', availabilityError);
+      // Don't fail the booking if availability update fails
+    }
 
     // Update booking slots to mark overlapping slots as unavailable
     try {
@@ -368,12 +486,14 @@ const createBooking = asyncHandler(async (req, res) => {
       data: {
         booking: {
           id: booking._id,
-          title: booking.bookingDetails.title,
-          room: booking.room,
-          organizer: booking.bookingDetails.organizer,
-          timeSlot: booking.timeSlot,
+          title: booking.title,
+          roomId: booking.roomId,
+          organizerUserId: booking.organizerUserId,
+          inviteeUserIds: booking.inviteeUserIds,
+          start: booking.start,
+          end: booking.end,
+          durationMinutes: booking.durationMinutes,
           status: booking.status,
-          attendeeCount: booking.bookingDetails.expectedAttendeeCount,
           createdAt: booking.createdAt
         }
       }
@@ -577,23 +697,99 @@ const getBooking = asyncHandler(async (req, res) => {
 // @access  Public
 const getMeetingRooms = asyncHandler(async (req, res) => {
   try {
+    const { date, timeSlot, duration = 60 } = req.query;
+    
+    console.log(`🏢 Getting meeting rooms${date && timeSlot ? ` for ${date} at ${timeSlot}` : ''}`);
+    
     const rooms = await MeetingRoom.find({ 
       status: 'active',
       'availability.isActive': true 
     })
-      .select('name description capacity location amenities equipment images availability')
+      .select('name description capacity location amenities equipment images availability isAvailable availabilityStatus currentBooking nextAvailableAt priority')
       .sort({ priority: -1, capacity: 1 });
+    
+    console.log(`📋 Found ${rooms.length} active rooms in database`);
+    
+    const roomsWithAvailability = [];
+    
+    for (const room of rooms) {
+      // ALWAYS include basic availability flags
+      let currentlyAvailable = room.isAvailable;
+      let weeklySchedule = [];
+      let timeSlots = [];
+      
+      if (date && timeSlot) {
+        // Enhanced availability check for specific date/time
+        const startDateTime = new Date(`${date}T${timeSlot}:00`);
+        const specificTimeAvailable = room.isAvailableAt(startDateTime, parseInt(duration));
+        
+        // Update current availability based on specific time check
+        currentlyAvailable = room.isAvailable && specificTimeAvailable;
+        
+        // Get weekly schedule for this day
+        const dayName = startDateTime.toLocaleString('en-US', { weekday: 'long' }).toLowerCase();
+        weeklySchedule = room.availability?.weeklySchedule?.[dayName] || [];
+        
+        // Get available time slots for the day
+        const dateObj = new Date(date);
+        const availableSlots = await room.getAvailableSlots(dateObj);
+        timeSlots = availableSlots.map(slot => ({
+          time: slot.start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+          endTime: slot.end.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+          available: slot.available,
+          reason: slot.reason,
+          timeRange: slot.timeRange
+        }));
+        
+        console.log(`   🏢 ${room.name}: ${currentlyAvailable ? '✅ Available' : '❌ Unavailable'} for ${timeSlot}`);
+      } else {
+        // Default to room's base availability
+        console.log(`   🏢 ${room.name}: ${currentlyAvailable ? '✅ Available' : '❌ Unavailable'} (base status)`);
+      }
+      
+      roomsWithAvailability.push({
+        id: room._id,
+        name: room.name,
+        description: room.description,
+        capacity: room.capacity,
+        location: room.location,
+        amenities: (room.amenities || []).map(amenity => ({
+          name: amenity.name,
+          description: amenity.description,
+          isAvailable: amenity.isAvailable
+        })),
+        equipment: room.equipment || [],
+        images: room.images || [],
+        
+        // ✅ ALWAYS INCLUDE AVAILABILITY FLAGS
+        available: currentlyAvailable,
+        isAvailable: room.isAvailable, // Base availability
+        availabilityStatus: room.availabilityStatus,
+        currentBooking: room.currentBooking,
+        nextAvailableAt: room.nextAvailableAt,
+        
+        // Enhanced availability data
+        weeklySchedule: weeklySchedule,
+        timeSlots: timeSlots,
+        priority: room.priority
+      });
+    }
+    
+    const availableCount = roomsWithAvailability.filter(r => r.available).length;
+    console.log(`✅ Returning ${roomsWithAvailability.length} rooms (${availableCount} available)`);
       
     res.status(200).json({
       success: true,
-      count: rooms.length,
-      data: { rooms }
+      count: roomsWithAvailability.length,
+      data: roomsWithAvailability
     });
     
   } catch (error) {
+    console.error('❌ Error fetching meeting rooms:', error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching meeting rooms'
+      message: 'Error fetching meeting rooms',
+      error: error.message
     });
   }
 });

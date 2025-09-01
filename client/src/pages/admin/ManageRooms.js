@@ -30,7 +30,8 @@ const ManageRooms = () => {
         
         if (response.ok) {
           const data = await response.json();
-          setRooms(data.data?.rooms || []);
+          // Handle both old and new response formats
+          setRooms(data.data?.rooms || data.data || []);
         } else {
           console.log('Rooms endpoint not implemented yet');
           setRooms([]);

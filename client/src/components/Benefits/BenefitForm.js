@@ -80,7 +80,11 @@ const BenefitForm = ({ benefit, onSubmit, onCancel, isSubmitting }) => {
       <form onSubmit={handleSubmit} className="application-form">
         {/* Personal Information */}
         <div className="form-section">
-          <h4>Personal Information</h4>
+          <h4>Contact Information</h4>
+          <p className="form-section-description">
+            <i className="fas fa-info-circle"></i>
+            We'll use this information to contact you about your application and send a follow-up survey in one week.
+          </p>
           
           <div className="form-group">
             <label htmlFor="applicantName" className="form-label required">

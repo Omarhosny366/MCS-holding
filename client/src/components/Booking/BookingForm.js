@@ -119,7 +119,7 @@ const BookingForm = ({ selectedDate, selectedTimeSlot, selectedRoom, onSubmit, o
             </div>
             <div className="summary-item">
               <span className="label">Location:</span>
-              <span className="value">{selectedRoom.location}</span>
+              <span className="value">{selectedRoom.location?.fullAddress || selectedRoom.location}</span>
             </div>
           </div>
         </div>

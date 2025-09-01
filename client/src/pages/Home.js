@@ -9,6 +9,7 @@ import { useNotify } from '../hooks/useNotify';
 import { fetchWithCache, debounce } from '../utils/performanceOptimizations';
 import { fetchWithTimeout } from '../utils/apiTimeout';
 import { usePerformanceMonitor, useMemoryMonitor } from '../hooks/usePerformanceMonitor';
+import quoteService from '../services/quoteService';
 import './Home.css';
 
 const Home = () => {
@@ -46,8 +47,8 @@ const Home = () => {
       
       const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
       
-      // Load announcements and photos with caching, skip quotes if it's consistently failing
-      const [announcementsResult, photosResult] = await Promise.allSettled([
+      // Load announcements, photos, and quotes with caching
+      const [announcementsResult, photosResult, quotesResult] = await Promise.allSettled([
         fetchWithTimeout(`${apiUrl}/announcements?limit=5`, {}, 3000).then(response => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           return response.json();
@@ -67,6 +68,13 @@ const Home = () => {
           return response.json();
         }).catch(err => {
           console.warn('Photos API failed or timed out:', err);
+          return null;
+        }),
+        // Load quotes
+        quoteService.getQuotes({ limit: 5, sortBy: 'recent' }).then(response => {
+          return response;
+        }).catch(err => {
+          console.warn('Quotes API failed or timed out:', err);
           return null;
         })
       ]);
@@ -110,9 +118,29 @@ const Home = () => {
         setPhotos([]);
       }
       
-      // Disable quotes loading temporarily due to consistent 404 errors and performance issues
-      // This prevents unnecessary API calls and database load
-      setQuotes([]);
+      // Process quotes
+      if (quotesResult.status === 'fulfilled' && quotesResult.value) {
+        try {
+          const quotesData = quotesResult.value;
+          const processedQuotes = quotesData.data?.quotes?.map((quote, index) => ({
+            id: quote._id || quote.id || `temp-${index}`,
+            text: quote.text || quote.content || 'No content available',
+            author: quote.author || quote.creator?.[0]?.name || 'Anonymous',
+            category: quote.category || 'motivational',
+            reactions: quote.reactions || [],
+            reactionCount: quote.reactionCount || 0,
+            createdAt: quote.createdAt
+          })).filter(quote => quote.text !== 'No content available') || [];
+          
+          setQuotes(processedQuotes);
+        } catch (error) {
+          console.error('Error parsing quotes:', error);
+          setQuotes([]);
+        }
+      } else {
+        console.warn('Quotes API failed or returned no data:', quotesResult);
+        setQuotes([]);
+      }
       
       setLoading(false);
     } catch (error) {
@@ -144,7 +172,7 @@ const Home = () => {
               <p className="hero-subtitle">Your gateway to company resources, updates, and collaboration</p>
             </div>
             <div className="hero-slideshow">
-              <PhotoSlideshow photos={photos} autoplay={true} interval={5000} />
+              <PhotoSlideshow photos={photos} autoplay={true} interval={5000} height="400px" aspectRatio="landscape" />
             </div>
           </div>
         </section>
@@ -205,7 +233,7 @@ const Home = () => {
         {/* Motivational Quote Section */}
         <section className="quote-section-wrapper">
           <div className="container">
-            <QuoteSection quotes={quotes} />
+            <QuoteSection quotes={quotes} onQuoteAdded={loadHomeData} />
           </div>
         </section>
 

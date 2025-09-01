@@ -20,16 +20,23 @@ const router = express.Router();
 // Public routes
 router.get('/rooms', getMeetingRooms); // Get all meeting rooms
 router.post('/', optionalAuth, createBooking); // Create booking (optionally authenticated)
+
+// Test route
+router.get('/test-search', (req, res) => {
+  res.json({ success: true, message: 'Test route works' });
+});
+
+// User search routes for invitations (must come before /:id route)
+router.get('/search-invitees', searchInvitees); // Search users for invitations (public for booking form)
+router.get('/suggested-attendees/:department', protect, getSuggestedAttendees); // Get suggested attendees by department
+
+// Dynamic routes (must come after specific routes)
 router.get('/:id', getBooking); // Get booking details
 router.delete('/:id', cancelBooking); // Cancel booking
 
 // Private routes
 router.get('/', protect, admin, getBookings); // Get all bookings (admin only)
 router.get('/my', protect, getUserBookings); // Get user's bookings
-
-// User search routes for invitations
-router.get('/search-invitees', protect, searchInvitees); // Search users for invitations
-router.get('/suggested-attendees/:department', protect, getSuggestedAttendees); // Get suggested attendees by department
 
 // Admin routes
 router.get('/admin/stats', protect, admin, getBookingStats); // Get booking statistics

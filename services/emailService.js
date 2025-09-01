@@ -775,6 +775,213 @@ class EmailService {
     });
   }
 
+  // Generate benefit reminder email template
+  generateBenefitReminderTemplate(data) {
+    const { name, benefitTitle, applicationNumber, feedbackUrl, companyName, supportEmail } = data;
+    
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Follow-up: ${benefitTitle} Benefit Application</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                margin: 0;
+                padding: 0;
+                background-color: #f8f9fa;
+            }
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                overflow: hidden;
+            }
+            .header {
+                background: linear-gradient(135deg, #2A7DE1 0%, #003B75 100%);
+                color: white;
+                padding: 30px;
+                text-align: center;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 600;
+            }
+            .header p {
+                margin: 10px 0 0 0;
+                opacity: 0.9;
+                font-size: 16px;
+            }
+            .content {
+                padding: 30px;
+            }
+            .benefit-card {
+                background: #f0f8ff;
+                border-left: 4px solid #2A7DE1;
+                padding: 20px;
+                margin: 20px 0;
+                border-radius: 0 8px 8px 0;
+            }
+            .benefit-title {
+                font-size: 18px;
+                font-weight: 600;
+                color: #003B75;
+                margin: 0 0 10px 0;
+            }
+            .application-number {
+                background: #e3f2fd;
+                color: #1565c0;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+                display: inline-block;
+                margin-bottom: 15px;
+            }
+            .cta-button {
+                display: inline-block;
+                background: #F7941D;
+                color: white;
+                padding: 12px 24px;
+                text-decoration: none;
+                border-radius: 6px;
+                font-weight: 600;
+                font-size: 16px;
+                margin: 20px 0;
+                text-align: center;
+                box-shadow: 0 2px 4px rgba(247, 148, 29, 0.3);
+                transition: background-color 0.3s;
+            }
+            .cta-button:hover {
+                background: #e8840b;
+            }
+            .info-box {
+                background: #fff3cd;
+                border: 1px solid #ffeaa7;
+                border-radius: 6px;
+                padding: 15px;
+                margin: 20px 0;
+            }
+            .info-box h4 {
+                margin: 0 0 10px 0;
+                color: #856404;
+                font-size: 16px;
+            }
+            .info-box p {
+                margin: 5px 0;
+                color: #856404;
+                font-size: 14px;
+            }
+            .footer {
+                background: #f8f9fa;
+                padding: 20px 30px;
+                text-align: center;
+                color: #6c757d;
+                font-size: 14px;
+            }
+            .footer a {
+                color: #2A7DE1;
+                text-decoration: none;
+            }
+            .social-links {
+                margin: 15px 0;
+            }
+            .social-links a {
+                margin: 0 10px;
+                color: #6c757d;
+                text-decoration: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>📋 Benefit Application Follow-up</h1>
+                <p>We'd love to hear about your experience!</p>
+            </div>
+
+            <div class="content">
+                <p>Dear ${name},</p>
+                
+                <p>We hope this email finds you well! About a week ago, you applied for the following benefit through our portal:</p>
+
+                <div class="benefit-card">
+                    <div class="application-number">Application #${applicationNumber}</div>
+                    <div class="benefit-title">${benefitTitle}</div>
+                </div>
+
+                <p>We're committed to continuously improving our benefits program and would greatly appreciate your feedback on your experience.</p>
+
+                <div class="info-box">
+                    <h4>🤔 Quick Questions for You:</h4>
+                    <p>• Did you end up applying for or subscribing to this benefit?</p>
+                    <p>• How would you rate this benefit overall?</p>
+                    <p>• How was your experience with the application process?</p>
+                    <p>• Any suggestions for improvement?</p>
+                </div>
+
+                <p>Your feedback will take less than 2 minutes and helps us serve you and your colleagues better.</p>
+
+                <div style="text-align: center;">
+                    <a href="${feedbackUrl}" class="cta-button">
+                        📝 Share Your Feedback
+                    </a>
+                </div>
+
+                <p><strong>Please note:</strong> This feedback link will expire in 30 days. Your responses are confidential and will be used solely for improving our benefits program.</p>
+
+                <p>Thank you for being a valued member of our team!</p>
+
+                <p>Best regards,<br>
+                <strong>The ${companyName} Team</strong></p>
+            </div>
+
+            <div class="footer">
+                <p><strong>${companyName}</strong></p>
+                <p>If you have any questions, please contact us at <a href="mailto:${supportEmail}">${supportEmail}</a></p>
+                <p style="font-size: 12px; margin-top: 15px;">
+                    This is an automated message. Please do not reply directly to this email.
+                </p>
+            </div>
+        </div>
+    </body>
+    </html>
+    `;
+  }
+
+  // Send benefit reminder email
+  async sendBenefitReminderEmail(data) {
+    try {
+      const { email, name, benefitTitle, applicationNumber, feedbackUrl, companyName, supportEmail } = data;
+      
+      const subject = `Follow-up: ${benefitTitle} Benefit Application`;
+      const html = this.generateBenefitReminderTemplate({
+        name,
+        benefitTitle,
+        applicationNumber,
+        feedbackUrl,
+        companyName: companyName || 'MCS Holding',
+        supportEmail: supportEmail || 'support@mcsholding.com'
+      });
+
+      return await this.sendEmail({
+        to: email,
+        subject,
+        html
+      });
+    } catch (error) {
+      console.error('Error sending benefit reminder email:', error);
+      throw error;
+    }
+  }
+
   // Generate OTP email template
   generateOTPEmailTemplate(email, otp, purpose = 'login', userName = null) {
     const purposes = {

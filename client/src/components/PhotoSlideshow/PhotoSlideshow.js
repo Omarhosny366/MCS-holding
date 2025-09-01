@@ -8,7 +8,8 @@ const PhotoSlideshow = ({
   interval = 5000,
   showDots = true,
   showArrows = true,
-  height = '400px'
+  height = '300px',
+  aspectRatio = 'landscape'
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(autoplay);
@@ -75,7 +76,7 @@ const PhotoSlideshow = ({
   // Show loading state
   if (isLoading || photos.length === 0) {
     return (
-      <div className="slideshow-container" style={{ height }}>
+      <div className="slideshow-container" style={{ height }} data-aspect-ratio={aspectRatio}>
         <div className="slideshow-placeholder">
           <div className="placeholder-icon">
             <i className="fas fa-image"></i>
@@ -89,7 +90,7 @@ const PhotoSlideshow = ({
   }
 
   return (
-    <div className="slideshow-container" style={{ height }}>
+    <div className="slideshow-container" style={{ height }} data-aspect-ratio={aspectRatio}>
       {/* Main slideshow */}
       <div className="slideshow-wrapper">
         <div 

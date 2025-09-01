@@ -40,13 +40,13 @@ const RoomSelector = ({ selectedRoom, availableRooms, onRoomSelect, disabled }) 
             
             <div className="room-location">
               <i className="fas fa-map-marker-alt"></i>
-              <span>{room.location}</span>
+              <span>{room.location?.fullAddress || room.location}</span>
             </div>
             
             <div className="room-amenities">
               {room.amenities.slice(0, 3).map((amenity, index) => (
                 <span key={index} className="amenity-tag">
-                  {amenity}
+                  {typeof amenity === 'object' ? amenity.name : amenity}
                 </span>
               ))}
               {room.amenities.length > 3 && (

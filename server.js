@@ -114,10 +114,15 @@ app.use('/api/auth', authRoutes);
 app.use('/api/announcements', require('./routes/announcements'));
 app.use('/api/quotes', require('./routes/quotes'));
 app.use('/api/benefits', require('./routes/benefits'));
+app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/photos', require('./routes/photos'));
 app.use('/api/s3-images', require('./routes/s3Images')); // New S3 image management routes
 app.use('/api/booking-slots', require('./routes/bookingSlots'));
-app.use('/api/bookings', require('./routes/bookings'));
+app.use('/api/simple-bookings', require('./routes/simpleBookings')); // NEW SIMPLE BOOKING SYSTEM
+app.use('/api/flexible-availability', require('./routes/flexibleAvailability')); // NEW FLEXIBLE AVAILABILITY SYSTEM
+app.use('/api/progressive-booking', require('./routes/progressiveBooking')); // PROGRESSIVE BOOKING SYSTEM
+app.use('/api/bookings', require('./routes/bookings')); // Old booking system (legacy) - MORE SPECIFIC ROUTE FIRST
+app.use('/api', require('./routes/newBookings')); // New meeting booking system (generic routes)
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/departments', require('./routes/departments'));
 app.use('/api/admin', require('./routes/admin'));

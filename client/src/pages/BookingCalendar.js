@@ -29,46 +29,60 @@ const BookingCalendar = () => {
     loadMeetingRooms();
   }, []);
 
-  const loadMeetingRooms = async () => {
+  const loadMeetingRooms = async (date = null, timeSlot = null, duration = 60) => {
     try {
       setLoading(true);
       
-      // For now, create mock meeting rooms based on what we know exists from the backend
-      const mockRooms = [
-        {
-          _id: 'room1',
-          name: 'Conference Room A',
-          description: 'Large conference room with presentation facilities',
-          capacity: 12,
-          location: 'Main Building, 2nd Floor, Room 201',
-          amenities: ['Projector', 'Whiteboard', 'Video Conferencing'],
-          available: true
-        },
-        {
-          _id: 'room2',
-          name: 'Meeting Room B',
-          description: 'Medium meeting room for team discussions',
-          capacity: 8,
-          location: 'Main Building, 1st Floor, Room 102',
-          amenities: ['TV Screen', 'Whiteboard'],
-          available: true
-        },
-        {
-          _id: 'room3',
-          name: 'Huddle Room C',
-          description: 'Small room for quick huddles and 1-on-1 meetings',
-          capacity: 4,
-          location: 'Main Building, 1st Floor, Room 105',
-          amenities: ['Monitor', 'Wireless Charging'],
-          available: true
-        }
-      ];
+      // Build query parameters
+      const params = new URLSearchParams();
+      if (date) params.append('date', date);
+      if (timeSlot) params.append('timeSlot', timeSlot);
+      if (duration) params.append('duration', duration.toString());
       
-      setMeetingRooms(mockRooms);
-      setAvailableRooms(mockRooms);
+      const queryString = params.toString() ? `?${params.toString()}` : '';
+      const response = await fetch(`/api/bookings/rooms${queryString}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        const rooms = data.data || [];
+        
+        // Format rooms for the component
+        const formattedRooms = rooms.map(room => ({
+          _id: room.id,
+          id: room.id, // Keep both for compatibility
+          name: room.name,
+          description: room.description,
+          capacity: room.capacity,
+          location: room.location?.fullAddress || room.location,
+          amenities: (room.amenities || []).map(amenity => 
+            typeof amenity === 'object' ? amenity.name : amenity
+          ),
+          available: room.available !== undefined ? room.available : true,
+          weeklySchedule: room.weeklySchedule || [],
+          timeSlots: room.timeSlots || []
+        }));
+        
+        setMeetingRooms(formattedRooms);
+        
+        // If date/time are specified, only show available rooms
+        if (date && timeSlot) {
+          const availableOnly = formattedRooms.filter(room => room.available);
+          setAvailableRooms(availableOnly);
+        } else {
+          setAvailableRooms(formattedRooms);
+        }
+        
+      } else {
+        console.error('Failed to load rooms:', response.status);
+        setMeetingRooms([]);
+        setAvailableRooms([]);
+      }
+      
       setLoading(false);
     } catch (error) {
       console.error('Error loading meeting rooms:', error);
+      setMeetingRooms([]);
+      setAvailableRooms([]);
       setLoading(false);
     }
   };
@@ -89,20 +103,11 @@ const BookingCalendar = () => {
   useEffect(() => {
     if (selectedDate && selectedTimeSlot) {
       const dateString = selectedDate.toISOString().split('T')[0];
-      
-      // Filter out rooms that are already booked for the selected date/time
-      const bookedRoomIds = bookings
-        .filter(booking => booking.date === dateString && booking.timeSlot === selectedTimeSlot)
-        .map(booking => booking.roomId);
-      
-      const availableRoomsForDateTime = meetingRooms.filter(room => 
-        !bookedRoomIds.includes(room.id)
-      );
-      
-      setAvailableRooms(availableRoomsForDateTime);
+      // Reload rooms with availability check for the selected date/time
+      loadMeetingRooms(dateString, selectedTimeSlot, 60);
       setSelectedRoom(null); // Reset room selection when date/time changes
     }
-  }, [selectedDate, selectedTimeSlot, bookings, meetingRooms]);
+  }, [selectedDate, selectedTimeSlot]);
 
   const handleDateSelect = (date) => {
     setSelectedDate(date);
@@ -382,7 +387,7 @@ const BookingCalendar = () => {
                     
                     <div className="detail-row">
                       <span className="label">Location:</span>
-                      <span className="value">{selectedRoom.location}</span>
+                      <span className="value">{selectedRoom.location?.fullAddress || selectedRoom.location}</span>
                     </div>
                   </div>
                   

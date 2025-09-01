@@ -437,3 +437,107 @@
     border: 2px solid var(--color-secondary);
   }
 }
+
+/* Submit Message Styles */
+.submit-message {
+  margin: 1.5rem 0;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid;
+  animation: slideInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.submit-message.loading {
+  background: linear-gradient(135deg, #e3f2fd, #f0f8ff);
+  border-color: #2196f3;
+  color: #1976d2;
+}
+
+.submit-message.success {
+  background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+  border-color: #4caf50;
+  color: #2e7d32;
+}
+
+.submit-message.error {
+  background: linear-gradient(135deg, #ffebee, #fce4ec);
+  border-color: #f44336;
+  color: #c62828;
+}
+
+.message-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.message-content i {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.submit-message.loading .message-content i {
+  color: #2196f3;
+}
+
+.submit-message.success .message-content i {
+  color: #4caf50;
+}
+
+.submit-message.error .message-content i {
+  color: #f44336;
+}
+
+/* Loading pulse effect */
+.submit-message.loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(33, 150, 243, 0.1), transparent);
+  animation: loadingPulse 2s infinite;
+}
+
+@keyframes loadingPulse {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Success checkmark animation */
+.submit-message.success .fa-check-circle {
+  animation: successBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes successBounce {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Error shake animation */
+.submit-message.error .fa-exclamation-triangle {
+  animation: errorWiggle 0.6s ease-in-out;
+}
+
+@keyframes errorWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}

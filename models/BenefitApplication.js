@@ -182,6 +182,34 @@ const benefitApplicationSchema = new mongoose.Schema({
       default: null
     }
   },
+  reminderTracking: {
+    reminderScheduled: {
+      type: Boolean,
+      default: false
+    },
+    reminderSentAt: {
+      type: Date,
+      default: null
+    },
+    reminderJobId: {
+      type: String,
+      default: null
+    },
+    manualReminders: [{
+      sentBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      },
+      sentAt: {
+        type: Date,
+        default: Date.now
+      },
+      reason: {
+        type: String,
+        trim: true
+      }
+    }]
+  },
   metadata: {
     applicationNumber: {
       type: String,

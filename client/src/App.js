@@ -7,7 +7,10 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Benefits from './pages/Benefits';
+import BenefitFeedback from './pages/BenefitFeedback';
 import BookingCalendar from './pages/BookingCalendar';
+import NewBookingCalendar from './pages/NewBookingCalendar';
+import ProgressiveBooking from './pages/ProgressiveBooking';
 import Notifications from './pages/Notifications';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
@@ -35,6 +38,9 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/admin-login" element={<AdminLogin />} />
+                
+                {/* Public Feedback Route */}
+                <Route path="/feedback/:token" element={<BenefitFeedback />} />
 
                 {/* Protected User Routes */}
                 <Route path="/" element={
@@ -49,9 +55,10 @@ function App() {
                 } />
                 <Route path="/booking" element={
                   <ProtectedRoute>
-                    <BookingCalendar />
+                    <ProgressiveBooking />
                   </ProtectedRoute>
                 } />
+             
                 <Route path="/notifications" element={
                   <ProtectedRoute>
                     <Notifications />

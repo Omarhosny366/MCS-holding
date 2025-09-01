@@ -11,6 +11,7 @@
   color: #ffffff;
   padding: var(--spacing-xxl) 0;
   position: relative;
+  z-index: var(--z-base);
   overflow: hidden;
 }
 
